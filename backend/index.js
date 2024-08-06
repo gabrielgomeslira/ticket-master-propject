@@ -27,7 +27,7 @@ app.get("/equipamentos/nome/:nome", async (req, res) => {
 });
 
 app.get("/casa", async (req, res) => {
-    res.sendFile(path.join(__dirname, './main.html'));
+    res.sendFile(path.join(__dirname, '../frontend/main.html'));
 })
 
 
