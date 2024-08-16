@@ -31,7 +31,7 @@ app.get("/casa", async (req, res) => {
 })
 
 
-app.post("/", async (req, res)=> {
+app.post("/inserir", async (req, res)=> {
     const data = {
         nome: req.body.nome,
         descricao: req.body.descricao,
@@ -53,7 +53,7 @@ app.post("/apagar/:id", async (req, res) => {
     const query = "SELECT * FROM equipamentos WHERE id = ?";
     pool.query(query, [req.params.id], (error, results) => {
         if (!results[0]) {
-            res.json({ status: "Not Found"});
+            res.json({ status: "Item não encontrado."});
         } else {
             const query = "DELETE FROM equipamentos WHERE id = ?";
             pool.query(query, [req.params.id], (error, resulsts) => {
