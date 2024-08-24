@@ -1,0 +1,38 @@
+<%- include ('./partials/header.ejs') %>
+<body>
+    <%- include ('./partials/nav.ejs') %>
+    <div class="container mt-5">
+        <h2>Lista de Equipamentos</h2>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Descrição</th>
+                    <th scope="col">Valor (R$)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% equipamentos.forEach(equipamento=> { %>
+                    <tr>
+                        <td>
+                            <%= equipamento.nome %>
+                        </td>
+                        <td>
+                            <%= equipamento.descricao %>
+                        </td>
+                        <td>
+                            <%= equipamento.preco %>
+                        </td>
+                    </tr>
+                    <% }) %>
+            </tbody>
+        </table>
+    <form method="GET" action="/form">
+        <div class="text-center">
+            <button type="submit" class="btn btn-primary">Adicionar</button>
+        </div>
+    </form>
+</body>
+
+<%- include ('./partials/footer.ejs') %>
+

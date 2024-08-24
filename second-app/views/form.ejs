@@ -1,0 +1,26 @@
+<%- include ('./partials/header.ejs') %>
+
+<body>
+    <%- include ('./partials/nav.ejs') %>
+    <div class="container">
+        <div class="card" id="cadastro-form">
+            <div class="card-header">
+                <h3> Cadastro de Equipamentos: </h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="/saved">
+                    <label>Nome: </label>
+                        <input type="text" placeholder="Nome" class="form-control" name="nome">
+                        <br><label>Descrição: </label>
+                        <textarea placeholder="Descreva o produto aqui" class="form-control" name="descricao"></textarea>
+                        <br><label>Valor em R$: </label>
+                        <input type="number" id="price" placeholder="$" min="0" max="9999" step="0.01" name="preco" class="form-control" />
+                        <br>
+                        <button class="btn btn-primary">Enviar</button>
+                </form>
+        </div>
+    </div>
+</div>
+</body>
+
+<%- include ('./partials/footer.ejs') %>

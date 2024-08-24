@@ -1,13 +1,20 @@
+const bodyParser = require("body-parser");
 const express = require("express");
 const mysql = require("mysql2");
 const path = require('path');
 const app = express();
 require('dotenv').config();
 
+
+
+app.use(bodyParser.urlencoded({extended: false}));
+app.use(bodyParser.json());
+
+
 app.use(express.json());
 const port = process.env.PORT;
 app.listen (port, () => {
-    console.log(`API funcionando na porta: ${port}`)
+    console.log(`Sucesso: localhost:${port}`)
 });
 
 
@@ -26,8 +33,8 @@ app.get("/equipamentos/nome/:nome", async (req, res) => {
     });
 });
 
-app.get("/casa", async (req, res) => {
-    res.sendFile(path.join(__dirname, '../frontend/main.html'));
+app.get("/forms", async (req, res) => {
+    res.sendFile(path.join(__dirname, '../frontend/forms.html'));
 })
 
 

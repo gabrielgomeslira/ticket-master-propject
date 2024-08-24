@@ -1,0 +1,31 @@
+const { Sequelize, DataTypes } = require('sequelize');
+const connection = require("./database.js");
+
+
+const Equipamentos = connection.define('equipamentos', {
+  id: {
+    type: DataTypes.INTEGER,
+    autoIncrement: true,
+    primaryKey: true,
+    allowNull: false,
+  },
+  nome: {
+    type: DataTypes.STRING(255),
+    allowNull: true,
+  },
+  descricao: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
+  preco: {
+    type: DataTypes.DECIMAL(10, 2),
+    allowNull: true,
+  }
+}, {
+  tableName: 'equipamentos',
+  timestamps: false, 
+});
+
+Equipamentos.sync({force: false}).then(() => {});
+
+module.exports = Equipamentos;
