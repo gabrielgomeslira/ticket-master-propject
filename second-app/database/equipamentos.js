@@ -1,6 +1,5 @@
 const { Sequelize, DataTypes } = require('sequelize');
-const connection = require("./database.js");
-
+const connection = require('./database.js');
 
 const Equipamentos = connection.define('equipamentos', {
   id: {
@@ -23,9 +22,12 @@ const Equipamentos = connection.define('equipamentos', {
   }
 }, {
   tableName: 'equipamentos',
-  timestamps: false, 
+  timestamps: false,
 });
 
-Equipamentos.sync({force: false}).then(() => {});
+
+Equipamentos.sync({ alter: true })
+  .then(() => console.log('Modelo sincronizado com sucesso.'))
+  .catch(error => console.error('Erro ao sincronizar o modelo:', error));
 
 module.exports = Equipamentos;

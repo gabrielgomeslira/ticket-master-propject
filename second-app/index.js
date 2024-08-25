@@ -32,11 +32,8 @@ app.get("/", (req, res) => {
     
 })
 
-app.get("/form",(req, res) => {
-    res.render("form");
-})
 
-app.post("/saved",(req, res) => {
+app.post("/add",(req, res) => {
     var nome = req.body.nome;
     var descricao = req.body.descricao;
     var preco = req.body.preco;
@@ -48,6 +45,59 @@ app.post("/saved",(req, res) => {
         res.redirect("/")
     })
 })
+
+
+app.post("/edit", async (req, res) => {
+    try {        
+        const id = req.body.id;
+        const nome = req.body.nome;
+        const descricao = req.body.descricao;
+        const preco = req.body.preco;
+
+        if (!id) {
+            return res.status(400).json({ message: 'ID is required' });
+        }
+
+        const [updated] = await Equipamentos.update(
+            {
+                nome: nome,
+                descricao: descricao,
+                preco: preco
+            },
+            {
+                where: { id: id } 
+            }
+        );
+
+        if (updated === 0) {
+            return res.status(404).json({ message: 'Equipment not found' });
+        }
+        res.redirect("/");
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'An error occurred' });
+    }
+});
+
+
+
+app.post("/delete", async (req, res) => {
+    try {
+        const id = req.body.id;
+        console.log('ID recebido para exclusão:', id); // Verifique o ID recebido
+        await Equipamentos.destroy({
+            where: {
+                id: id
+            }
+        });
+        res.redirect("/");
+    } catch (error) {
+        console.error('Erro ao deletar o item:', error);
+        res.status(500).send("Erro ao deletar o equipamento.");
+    }
+});
+
+
 
 
 app.listen(8080, () => {console.log("App Rodando! http://localhost:8080/")});
