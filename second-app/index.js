@@ -33,18 +33,38 @@ app.get("/", (req, res) => {
 })
 
 
-app.post("/add",(req, res) => {
-    var nome = req.body.nome;
-    var descricao = req.body.descricao;
-    var preco = req.body.preco;
-    Equipamentos.create({
-        nome: nome,
-        descricao: descricao,
-        preco: preco
-    }).then (() => {
-        res.redirect("/")
-    })
-})
+app.post("/add", async (req, res) => {
+    try {
+        const { nome, descricao, preco } = req.body; 
+
+        await Equipamentos.create({ 
+            nome,
+            descricao,
+            preco
+        });
+
+        res.redirect("/");  
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'An error occurred' });  
+    }
+});
+
+// API Teste
+app.get('/get/:id', async (req, res) => {
+  try {
+    const userId = req.params.id;
+    const user = await Equipamentos.findByPk(userId);
+
+    if (user) {
+      res.json(user);
+    } else {
+      res.status(404).json({ message: 'Equipamento não encontrado' });
+    }
+  } catch (error) {
+    res.status(500).json({ message: 'Erro interno', error });
+  }
+});
 
 
 app.post("/edit", async (req, res) => {
@@ -55,7 +75,7 @@ app.post("/edit", async (req, res) => {
         const preco = req.body.preco;
 
         if (!id) {
-            return res.status(400).json({ message: 'ID is required' });
+            return res.status(400).json({ message: 'ID é necessário' });
         }
 
         const [updated] = await Equipamentos.update(
@@ -70,12 +90,12 @@ app.post("/edit", async (req, res) => {
         );
 
         if (updated === 0) {
-            return res.status(404).json({ message: 'Equipment not found' });
+            return res.status(404).json({ message: 'Equipamento não encontrado' });
         }
         res.redirect("/");
     } catch (error) {
         console.error(error);
-        res.status(500).json({ message: 'An error occurred' });
+        res.status(500).json({ message: 'Ocorreu um erro' });
     }
 });
 
@@ -84,7 +104,7 @@ app.post("/edit", async (req, res) => {
 app.post("/delete", async (req, res) => {
     try {
         const id = req.body.id;
-        console.log('ID recebido para exclusão:', id); // Verifique o ID recebido
+        console.log('ID recebido para exclusão:', id); 
         await Equipamentos.destroy({
             where: {
                 id: id

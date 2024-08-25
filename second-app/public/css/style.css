@@ -1,5 +1,14 @@
+#nav-icon {
+    padding: 10px;
+}
 
 
+
+body {
+    font-family: 'IBM Plex Mono';
+    color: rgb(0, 0, 0);
+    background-color: #fffe;
+}
 
 #cadastro-form {
     margin-top: 5vh;
