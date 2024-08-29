@@ -3,6 +3,7 @@ const express = require("express");
 const app = express();
 const connection = require("./database/database.js");
 const Equipamentos = require("./database/equipamentos.js");
+const Fornecedores = require("./database/fornecedores.js");
 
 connection
     .authenticate()
@@ -27,6 +28,17 @@ app.get("/", (req, res) => {
         console.log(equipamentos);
             res.render("index",{
                 equipamentos: equipamentos
+            });
+    })
+    
+})
+
+
+app.get("/fornecedores", (req, res) => {
+    Fornecedores.findAll({raw: true}).then(fornecedores => {
+        console.log(fornecedores);
+            res.render("fornecedores",{
+                fornecedores: fornecedores
             });
     })
     

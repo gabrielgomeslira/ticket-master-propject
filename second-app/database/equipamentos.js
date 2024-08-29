@@ -1,5 +1,6 @@
 const { Sequelize, DataTypes } = require('sequelize');
 const connection = require('./database.js');
+const Empresa = require('./fornecedores.js');
 
 const Equipamentos = connection.define('equipamentos', {
   id: {
@@ -7,6 +8,15 @@ const Equipamentos = connection.define('equipamentos', {
     autoIncrement: true,
     primaryKey: true,
     allowNull: false,
+  },
+  fornecedoresId: {
+    type: DataTypes.INTEGER,
+    references: {
+      model: Empresa, 
+      key: 'id',     
+    },
+    onUpdate: 'CASCADE',
+    onDelete: 'SET NULL',
   },
   nome: {
     type: DataTypes.STRING(255),

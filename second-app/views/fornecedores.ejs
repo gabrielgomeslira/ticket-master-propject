@@ -1,0 +1,67 @@
+<%- include ('./partials/header.ejs') %>
+<title>Armazem - Fornecedores</title>
+<body>
+    <%- include ('./partials/nav.ejs') %>
+    <div class="container mt-5">
+        <h2 class="text-center">Lista de Fornecedores</h2>
+        <table class="table table-striped table-hover text-center">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Empresa</th>
+                    <th scope="col">CNPJ</th>
+                    <th scope="col">ENDEREÇO</th>
+                    <th scope="col"> </th>
+                </tr>
+            </thead>
+            <tbody>
+                <% fornecedores.forEach(fornecedores=> { %>
+                    <tr>
+                        <td>
+                            <%= fornecedores.id %>
+                        </td>
+                        <td>
+                            <%= fornecedores.empresa %>
+                        </td>
+                        <td>
+                            <%= fornecedores.cnpj %>
+                        </td>
+                        <td>
+                            <%= fornecedores.endereco %>
+                        </td>
+                        <td>    
+                            <button onclick="handleButtonClick('<%= fornecedores.id %>', 'edit')" type="button" class="btn btn-primary"
+                                data-bs-toggle="modal" data-bs-target="#editModal">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="handleButtonClick('<%= fornecedores.id %>', 'delete')" type="button" class="btn btn-danger"
+                                data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+
+                        <% }) %>
+                    </tr>
+            </tbody>
+        </table>
+        <div class="text-center">
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"> 
+                <i class="fa-solid fa-square-plus"></i>  Adicionar
+            </button>
+        </div>
+        <%- include ('./modals/addModal.ejs') %>
+        <%- include ('./modals/editModal.ejs') %>
+        <%- include ('./modals/deleteModal.ejs') %>
+        <br>
+            <script>
+                function handleButtonClick(dataId, modalType) {
+                    const inputId = modalType === 'edit' ? 'editIdInput' : 'deleteIdInput';
+                    const idInput = document.getElementById(inputId);
+                    idInput.value = dataId;
+                    console.log(dataId);
+                }
+            </script>
+</body>
+
+<%- include ('./partials/footer.ejs') %>
+
