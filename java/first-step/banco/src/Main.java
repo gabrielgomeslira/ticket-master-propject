@@ -11,7 +11,7 @@ public class Main {
     
     while(isRunning) {
 
-        System.out.println("BANCO DO BOÇAL");
+        System.out.println("BANCO");
         System.out.println("***************");
         System.out.println("1. Mostrar Saldo");
         System.out.println("2. Depositar");
