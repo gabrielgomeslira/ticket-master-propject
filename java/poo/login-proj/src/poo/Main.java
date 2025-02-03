@@ -14,8 +14,6 @@ public class Main {
 
             
             int choose = scanner.nextInt();
-            scanner.nextLine();
-            
             switch (choose) {
                 case 1:
                 	Logar.logar();
