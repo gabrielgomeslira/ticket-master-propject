@@ -1,17 +1,24 @@
 using Backend.Data;
 using Backend.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace Backend.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class TicketsController(AppDbContext context) : ControllerBase
 {
     [HttpPost]
+    [Authorize(Policy = "UserOnly")]
     public async Task<ActionResult<Ticket>> CreateTicket([FromBody] CreateTicketRequest request)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
         var ticket = new Ticket
         {
             Title = request.Title,
@@ -61,6 +68,7 @@ public class TicketsController(AppDbContext context) : ControllerBase
     }
 
     [HttpGet("user/{userId}")]
+    [Authorize(Policy = "UserOnly")]
     public async Task<ActionResult<List<TicketResponse>>> GetUserTickets(int userId)
     {
         var tickets = await context.Tickets
@@ -84,6 +92,7 @@ public class TicketsController(AppDbContext context) : ControllerBase
     }
 
     [HttpGet("admin/all")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<ActionResult<List<TicketResponse>>> GetAllTickets()
     {
         var tickets = await context.Tickets
@@ -107,8 +116,12 @@ public class TicketsController(AppDbContext context) : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> UpdateTicketStatus(int id, [FromBody] UpdateTicketStatusRequest request)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
         var ticket = await context.Tickets.FindAsync(id);
         if (ticket == null)
             return NotFound();
@@ -121,6 +134,7 @@ public class TicketsController(AppDbContext context) : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> DeleteTicket(int id)
     {
         var ticket = await context.Tickets.FindAsync(id);
@@ -133,6 +147,7 @@ public class TicketsController(AppDbContext context) : ControllerBase
     }
 
     [HttpPost("{id}/assign")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> AssignTicket(int id, [FromBody] AssignTicketRequest request)
     {
         var ticket = await context.Tickets.FindAsync(id);
@@ -149,13 +164,24 @@ public class TicketsController(AppDbContext context) : ControllerBase
 
 public class CreateTicketRequest
 {
+    [Required]
+    [MinLength(3)]
+    [MaxLength(200)]
     public string Title { get; set; } = string.Empty;
+
+    [Required]
+    [MinLength(10)]
+    [MaxLength(2000)]
     public string Description { get; set; } = string.Empty;
+
+    [Required]
     public int UserId { get; set; }
 }
 
 public class UpdateTicketStatusRequest
 {
+    [Required]
+    [RegularExpression("^(Aberto|Em Andamento|Resolvido)$", ErrorMessage = "Status inválido.")]
     public string Status { get; set; } = string.Empty;
 }
 

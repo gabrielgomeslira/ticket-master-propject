@@ -1,10 +1,12 @@
 using Backend.Data;
 using Backend.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Hubs;
 
+[Authorize]
 public class ChatHub(AppDbContext context) : Hub
 {
     public async Task JoinTicketRoom(int ticketId)
@@ -14,62 +16,96 @@ public class ChatHub(AppDbContext context) : Hub
 
     public async Task SendMessage(int ticketId, int senderId, string content, bool isAdmin)
     {
-        var message = new Message
+        if (string.IsNullOrWhiteSpace(content) || content.Length > 2000)
         {
-            TicketId = ticketId,
-            SenderId = senderId,
-            Content = content,
-            IsAdmin = isAdmin,
-            CreatedAt = DateTime.UtcNow
-        };
+            await Clients.Caller.SendAsync("Error", "Conteúdo da mensagem inválido.");
+            return;
+        }
 
-        context.Messages.Add(message);
-        await context.SaveChangesAsync();
-
-        await Clients.Group($"ticket-{ticketId}").SendAsync("ReceiveMessage", new
+        try
         {
-            message.Id,
-            message.TicketId,
-            message.SenderId,
-            message.Content,
-            message.IsAdmin,
-            message.CreatedAt
-        });
+            var message = new Message
+            {
+                TicketId = ticketId,
+                SenderId = senderId,
+                Content = content,
+                IsAdmin = isAdmin,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            context.Messages.Add(message);
+            await context.SaveChangesAsync();
+
+            await Clients.Group($"ticket-{ticketId}").SendAsync("ReceiveMessage", new
+            {
+                message.Id,
+                message.TicketId,
+                message.SenderId,
+                message.Content,
+                message.IsAdmin,
+                message.CreatedAt
+            });
+        }
+        catch
+        {
+            await Clients.Caller.SendAsync("Error", "Erro ao enviar mensagem.");
+        }
     }
 
     public async Task UpdateTicketStatus(int ticketId, string status)
     {
-        var ticket = await context.Tickets.FindAsync(ticketId);
-        if (ticket != null)
+        var validStatuses = new[] { "Aberto", "Em Andamento", "Resolvido" };
+        if (!validStatuses.Contains(status))
         {
-            ticket.Status = status;
-            ticket.UpdatedAt = DateTime.UtcNow;
-            await context.SaveChangesAsync();
+            await Clients.Caller.SendAsync("Error", "Status inválido.");
+            return;
+        }
 
-            await Clients.Group($"ticket-{ticketId}").SendAsync("TicketStatusChanged", new
+        try
+        {
+            var ticket = await context.Tickets.FindAsync(ticketId);
+            if (ticket != null)
             {
-                ticket.Id,
-                ticket.Status,
-                ticket.UpdatedAt
-            });
+                ticket.Status = status;
+                ticket.UpdatedAt = DateTime.UtcNow;
+                await context.SaveChangesAsync();
+
+                await Clients.Group($"ticket-{ticketId}").SendAsync("TicketStatusChanged", new
+                {
+                    ticket.Id,
+                    ticket.Status,
+                    ticket.UpdatedAt
+                });
+            }
+        }
+        catch
+        {
+            await Clients.Caller.SendAsync("Error", "Erro ao atualizar status.");
         }
     }
 
     public async Task AssignTicket(int ticketId, int adminId)
     {
-        var ticket = await context.Tickets.FindAsync(ticketId);
-        if (ticket != null)
+        try
         {
-            ticket.AssignedAdminId = adminId;
-            ticket.UpdatedAt = DateTime.UtcNow;
-            await context.SaveChangesAsync();
-
-            await Clients.All.SendAsync("TicketAssigned", new
+            var ticket = await context.Tickets.FindAsync(ticketId);
+            if (ticket != null)
             {
-                ticket.Id,
-                ticket.AssignedAdminId,
-                ticket.UpdatedAt
-            });
+                ticket.AssignedAdminId = adminId;
+                ticket.UpdatedAt = DateTime.UtcNow;
+                await context.SaveChangesAsync();
+
+                await Clients.All.SendAsync("TicketAssigned", new
+                {
+                    ticket.Id,
+                    ticket.AssignedAdminId,
+                    ticket.UpdatedAt
+                });
+            }
+        }
+        catch
+        {
+            await Clients.Caller.SendAsync("Error", "Erro ao atribuir ticket.");
         }
     }
 

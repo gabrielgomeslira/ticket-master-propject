@@ -1,15 +1,22 @@
 import { ref } from 'vue';
 import * as signalR from '@microsoft/signalr';
+import { useAuth } from './useAuth';
 
 const connection = ref(null);
 const isConnected = ref(false);
 
 export function useSignalR() {
+    const auth = useAuth();
+
     const connect = async () => {
         if (connection.value) return;
 
+        const signalRUrl = import.meta.env.VITE_SIGNALR_URL ?? '/chat';
+
         connection.value = new signalR.HubConnectionBuilder()
-            .withUrl('http://localhost:5000/chat')
+            .withUrl(signalRUrl, {
+                accessTokenFactory: () => auth.token.value
+            })
             .withAutomaticReconnect()
             .build();
 
